@@ -98,6 +98,11 @@ body{font-family:-apple-system,"PingFang SC","MiSans",sans-serif;background:#1c1
 #island .ring circle{fill:none;stroke-width:3}
 #island .ring .bg{stroke:#333}
 #island .ring .fg{stroke:#ffb800;stroke-linecap:round;stroke-dasharray:94.25;transition:stroke-dashoffset .1s linear}
+#island .ring.speaking .fg{stroke:#ffb800;opacity:.55}
+#island .ring .stop{display:block;width:10px;height:10px;border-radius:2px;background:#fff}
+#island .ring.warn .fg{stroke:#ff9500}
+#island .ring.warn span{color:#ff9500;animation:rp .5s ease-in-out infinite alternate}
+@keyframes rp{from{transform:scale(1)}to{transform:scale(1.18)}}
 #island .ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 #island .ibtn{background:#333;border-radius:16px;padding:7px 14px;font-size:13px}
 .ico-note{width:36px;height:36px;border-radius:9px;background:#ffc21e;display:flex;align-items:center;justify-content:center;font-size:18px}
@@ -488,8 +493,11 @@ function renderCalIsland(){const el=$('#island2');el.className='';el.onclick=nul
 }
 function updateRing(){const r=document.getElementById('ibRing');if(!r||S.phase!=='listening')return;
   if(capOn()){const f=Math.min(1,(Date.now()-startedAt)/180000);r.querySelector('.fg').style.strokeDashoffset=(94.25*(1-Math.max(f,.02))).toFixed(2);return;}
-  const total=S.text?silence():5000,el=Date.now()-(S.text?(S.lastText||startedAt):startedAt),left=Math.max(0,total-el);
-  r.querySelector('.fg').style.strokeDashoffset=(94.25*(1-left/total)).toFixed(2);r.querySelector('span').textContent=Math.ceil(left/1000);}
+  const total=S.text?silence():5000,el=Date.now()-(S.text?(S.lastText||startedAt):startedAt),left=Math.max(0,total-el),sp=r.querySelector('span');
+  const speaking=S.text&&el<700;
+  r.classList.toggle('speaking',!!speaking);r.classList.toggle('warn',!speaking&&left<=3000);
+  r.querySelector('.fg').style.strokeDashoffset=speaking?'0':(94.25*(1-left/total)).toFixed(2);
+  sp.innerHTML=speaking?'<i class="stop"></i>':Math.ceil(left/1000);}
 setInterval(updateRing,100);
 function islandSub(){if(capOn())return '说完自动结束，最长3分钟';if(ringOn())return '记完后可在笔记查看';if(!asrOn()||!S.text)return '说完停顿自动记下';if(S.locked)return '锁屏下不显示内容';const t=S.text;return t.length>10?t.slice(-10):t;}
 function renderLockFocus(){const box=$('#lockNotifs'),st=S.island;
