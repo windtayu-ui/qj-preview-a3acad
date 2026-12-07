@@ -93,6 +93,12 @@ body{font-family:-apple-system,"PingFang SC","MiSans",sans-serif;background:#1c1
 #island .tx{flex:1;min-width:0}
 #island .tx b{display:block;font-size:16px}
 #island .tx span{display:block;font-size:12px;opacity:.55;overflow:hidden;text-overflow:ellipsis}
+#island .ring{position:relative;width:40px;height:40px;flex:none}
+#island .ring svg{width:40px;height:40px;transform:rotate(-90deg)}
+#island .ring circle{fill:none;stroke-width:3}
+#island .ring .bg{stroke:#333}
+#island .ring .fg{stroke:#ffb800;stroke-linecap:round;stroke-dasharray:94.25;transition:stroke-dashoffset .1s linear}
+#island .ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 #island .ibtn{background:#333;border-radius:16px;padding:7px 14px;font-size:13px}
 .ico-note{width:36px;height:36px;border-radius:9px;background:#ffc21e;display:flex;align-items:center;justify-content:center;font-size:18px}
 .small .ico-note{width:20px;height:20px;border-radius:5px;font-size:11px}
@@ -231,10 +237,11 @@ input[type=range]{width:180px;vertical-align:middle}
   </div>
   <div id="presets"></div>
 
-  <h3>岛上显示实时文字（ASR）</h3>
+  <h3>岛展开态的副信息</h3>
   <div class="opt">
     <label><input type="radio" name="asr" value="off" checked>不显示：只有声波和提示</label>
     <label><input type="radio" name="asr" value="on">显示：点小岛展开大岛后，副标题显示最近 10 个字</label>
+    <label><input type="radio" name="asr" value="ring">倒计时：副标题「记完后可在笔记查看」，右侧环形倒计时（点环结束）</label>
   </div>
 
   <h3>决策点 1：点开展开态的岛之后</h3>
@@ -294,6 +301,7 @@ $('#genDelay').oninput=e=>$('#genV').textContent=(e.target.value/1000).toFixed(1
 const inputMode=()=>document.querySelector('input[name=inp]:checked').value;
 const d1=()=>document.querySelector('input[name=d1]:checked').value;
 const asrOn=()=>document.querySelector('input[name=asr]:checked').value==='on';
+const ringOn=()=>document.querySelector('input[name=asr]:checked').value==='ring';
 const useOverlay=()=>d1()==='p3'||document.querySelector('input[name=d2]:checked').value!=='notify';
 const d2=()=>document.querySelector('input[name=d2]:checked').value;
 const inApp=()=>S.screen==='notes'||S.screen==='detail';
@@ -442,8 +450,10 @@ function renderIsland(){const el=$('#island');el.className='';el.onclick=null;el
       el.onclick=()=>{if(d1()==='p3'){if(S.locked){toast('请先解锁');log('锁屏点岛 → 需先解锁');return;}log('方案 3：点小岛 → 进笔记，浮层继续收音');S.island='none';renderIsland();show('notes');S.ctx='app';showInappRec();return;}
         S.island='rec-big';renderIsland();log('点小岛 → 展开大岛');};break;
     case 'rec-big':el.className='big';
-      el.innerHTML=`${WAVE(1)}<div class="tx"><b>正在记录</b><span id="isAsr">${islandSub()}</span></div>`+(d1()==='p1'?`<div class="ibtn" id="ibEnd">结束</div>`:'');
-      el.onclick=e=>{if(e.target.id==='ibEnd'){e.stopPropagation();log('点「结束」（结束收音，不跳转）');finish('点岛上的「结束」');return;}
+      el.innerHTML=`${WAVE(1)}<div class="tx"><b>正在记录</b><span id="isAsr">${islandSub()}</span></div>`+(ringOn()?`<div class="ring" id="ibRing"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15"/></svg><span></span></div>`:(d1()==='p1'?`<div class="ibtn" id="ibEnd">结束</div>`:''));
+      if(ringOn())updateRing();
+      el.onclick=e=>{if(e.target.closest&&e.target.closest('#ibRing')){e.stopPropagation();log('点倒计时环 → 立即结束');finish('点岛上的倒计时环');return;}
+        if(e.target.id==='ibEnd'){e.stopPropagation();log('点「结束」（结束收音，不跳转）');finish('点岛上的「结束」');return;}
         if(d1()==='p1'){log('方案 1：点大岛主体 → 无响应，继续收音');}
         else{if(S.locked){toast('请先解锁');return;}log('方案 2：点岛主体 → 进笔记，继续收音');S.island='none';renderIsland();show('notes');S.ctx='app';showInappRec();}};break;
     case 'done-small':el.className='small'+(S.calIsland!=='none'?' corner':'');el.innerHTML=`<div class="ico-note">📝</div><span>已记下</span>`;
@@ -465,7 +475,11 @@ function renderCalIsland(){const el=$('#island2');el.className='';el.onclick=nul
     el.innerHTML=`${cal(1)}<span>已添加</span>`;
     el.onclick=()=>{S.calIsland='big';if(S.island==='done-big')S.island='done-small';log('点日程摘要态 → 日程岛展开，笔记岛收为摘要态');renderIsland();};}
 }
-function islandSub(){if(!asrOn()||!S.text)return '说完停顿自动记下';if(S.locked)return '锁屏下不显示内容';const t=S.text;return t.length>10?t.slice(-10):t;}
+function updateRing(){const r=document.getElementById('ibRing');if(!r||S.phase!=='listening')return;
+  const total=S.text?silence():5000,el=Date.now()-(S.text?(S.lastText||startedAt):startedAt),left=Math.max(0,total-el);
+  r.querySelector('.fg').style.strokeDashoffset=(94.25*(1-left/total)).toFixed(2);r.querySelector('span').textContent=Math.ceil(left/1000);}
+setInterval(updateRing,100);
+function islandSub(){if(ringOn())return '记完后可在笔记查看';if(!asrOn()||!S.text)return '说完停顿自动记下';if(S.locked)return '锁屏下不显示内容';const t=S.text;return t.length>10?t.slice(-10):t;}
 function renderLockFocus(){const box=$('#lockNotifs'),st=S.island;
   if(st==='rec-small'||st==='rec-big'){box.innerHTML=`<div class="notif focus">${WAVE(1)}<div class="tt"><b>正在记录</b><span>说完停顿自动记下</span></div><span class="pill" id="lfEnd">结束</span></div>`;
     $('#lfEnd').onclick=e=>{e.stopPropagation();finish('锁屏焦点通知上点「结束」');};
