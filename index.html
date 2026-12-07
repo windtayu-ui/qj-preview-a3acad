@@ -126,6 +126,11 @@ body{font-family:-apple-system,"PingFang SC","MiSans",sans-serif;background:#1c1
 #overlay .asr .ph{color:#aaa}
 #overlay .hint{font-size:12px;color:#999;margin:26px 0 12px}
 #overlay .end{display:inline-block;background:#f0f0f2;border-radius:20px;padding:10px 26px;font-size:15px;font-weight:600;cursor:pointer}
+#overlay.sheet{background:rgba(0,0,0,.32)}
+#overlay.sheet .box{bottom:0;left:0;right:0;background:#fff;border-radius:28px 28px 0 0;padding:36px 26px 46px}
+#overlay.sheet .wave{margin-bottom:26px}
+#overlay.sheet .asr{font-size:16px;min-height:72px}
+#overlay.sheet .hint{margin:34px 0 12px}
 #overlay .paused{font-size:12px;color:#c77d00;margin-top:8px}
 /* toast */
 #toast{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;font-size:13px;padding:9px 16px;border-radius:18px;z-index:40;display:none;white-space:nowrap}
@@ -196,7 +201,7 @@ input[type=range]{width:180px;vertical-align:middle}
     <div class="wave live"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="asr" id="ovAsr"><span class="ph">你说，我在记…</span></div>
     <div class="paused" id="ovPaused" style="display:none">笔记录音已暂停，记完自动继续</div>
-    <div class="hint">说完停顿自动记下</div>
+    <div class="hint" id="ovHint">说完停顿自动记下</div>
     <div class="end" id="ovEnd">结束记录</div>
   </div></div>
 
@@ -243,8 +248,9 @@ input[type=range]{width:180px;vertical-align:middle}
   <div class="opt">
     <label><input type="radio" name="d2" value="overlay" checked>方案 A：浮层记录，记完直接进详情页</label>
     <label id="d2notifyL"><input type="radio" name="d2" value="notify">方案 B：通知样式记录，记完通知变「已记下」，留在当前页</label>
+    <label><input type="radio" name="d2" value="sheet">方案 C：底部半屏面板记录，记完直接进详情页</label>
   </div>
-  <p id="d2hint" style="display:none;color:#ff9f0a">决策点 1 选了方案 3：点岛和笔记内唤起都进浮层，这里固定为方案 A</p>
+  <p id="d2hint" style="display:none;color:#ff9f0a">决策点 1 选了方案 3：点岛和笔记内唤起都进浮层，这里只能选 A 或 C</p>
 
   <h3>参数与异常</h3>
   <p>停顿多久自动结束：<input type="range" id="silence" min="1000" max="15000" step="500" value="10000"> <b id="silenceV">10.0</b> 秒</p>
@@ -288,7 +294,7 @@ $('#genDelay').oninput=e=>$('#genV').textContent=(e.target.value/1000).toFixed(1
 const inputMode=()=>document.querySelector('input[name=inp]:checked').value;
 const d1=()=>document.querySelector('input[name=d1]:checked').value;
 const asrOn=()=>document.querySelector('input[name=asr]:checked').value==='on';
-const useOverlay=()=>d1()==='p3'||document.querySelector('input[name=d2]:checked').value==='overlay';
+const useOverlay=()=>d1()==='p3'||document.querySelector('input[name=d2]:checked').value!=='notify';
 const d2=()=>document.querySelector('input[name=d2]:checked').value;
 const inApp=()=>S.screen==='notes'||S.screen==='detail';
 
@@ -353,7 +359,7 @@ function finish(why){
   const note={id:Date.now(),raw,status:'generating',title:'整理中…',created:new Date()};
   S.notes.unshift(note);S.phase='processing';S.last=note;
   if(wasApp){renderList(true);
-    if(useOverlay()){log('浮层：记完直接进详情页（先显示整理中占位）');openDetail(note.id);}
+    if(useOverlay()){log((d2()==='sheet'?'半屏面板':'浮层')+'：记完直接进详情页（先显示整理中占位）');openDetail(note.id);}
     else{log('方案 B：通知变成「已记下」，留在当前页');showDoneCard(note);}}
   else{const wasBig=S.island==='rec-big';S.island=wasBig?'done-big':'done-small';if(wasBig)log('岛原本是展开态：保留展开态，原地刷新为「已记下」');renderIsland();if(S.locked)log('锁屏：焦点通知变为「已记下」，保留 1 小时');else timers.islandLife=setTimeout(()=>{S.island='none';renderIsland();},10000);}
   timers.gen=setTimeout(()=>generate(note,wasApp),genDelay());
@@ -476,7 +482,7 @@ function showInappRec(){if(useOverlay()){showOverlay();return;}
   $('#doneView').textContent='结束';$('#doneView').onclick=e=>{e.stopPropagation();finish('点通知上的「结束」');};c.onclick=null;
   renderAsr();c.classList.add('show');}
 function hideInappRec(){hideOverlay();if($('#dcTitle').textContent==='正在记录'){$('#doneCard').classList.remove('show');}}
-function showOverlay(){$('#overlay').classList.add('on');$('#ovPaused').style.display=$('#recording').checked?'block':'none';renderAsr();}
+function showOverlay(){const sh=d2()==='sheet';$('#overlay').classList.toggle('sheet',sh);$('#ovHint').textContent=sh?'说完停顿自动结束记录':'说完停顿自动记下';$('#overlay').classList.add('on');$('#ovPaused').style.display=$('#recording').checked?'block':'none';renderAsr();}
 function hideOverlay(){$('#overlay').classList.remove('on');}
 function renderAsr(){const ia=document.getElementById('isAsr');if(ia&&S.island==='rec-big')ia.textContent=islandSub();
 $('#ovAsr').innerHTML=S.text?S.text:'<span class="ph">你说，我在记…</span>';
@@ -509,10 +515,10 @@ function renderDetail(){const n=S.notes.find(x=>x.id===S.openNote),b=$('#dtBody'
   b.querySelectorAll('[data-td] i').forEach(x=>x.onclick=()=>{const i=+x.parentNode.dataset.td;n.done=n.done||[];n.done[i]=!n.done[i];log('勾选待办（同步待办中心）');renderDetail();});}
 
 function syncD2(){const p3=d1()==='p3';const n=document.querySelector('input[name=d2][value=notify]');
-  if(p3){document.querySelector('input[name=d2][value=overlay]').checked=true;}
+  if(p3&&d2()==='notify'){document.querySelector('input[name=d2][value=overlay]').checked=true;}
   n.disabled=p3;$('#d2notifyL').style.opacity=p3?.4:1;$('#d2hint').style.display=p3?'block':'none';}
 document.querySelectorAll('input[name=d1]').forEach(r=>r.onchange=()=>{syncD2();log('决策点 1 切换为'+d1());});
-document.querySelectorAll('input[name=d2]').forEach(r=>r.onchange=()=>log('决策点 2 切换为'+(useOverlay()?'浮层':'通知样式')));
+document.querySelectorAll('input[name=d2]').forEach(r=>r.onchange=()=>log('决策点 2 切换为'+({overlay:'浮层',notify:'通知样式',sheet:'底部半屏面板'})[d2()]));
 syncD2();
 if(/asr=on/.test(location.search+location.hash))document.querySelector('input[name=asr][value=on]').checked=true;
 function fit(){const w=window.innerWidth;if(w>760){document.documentElement.style.removeProperty('--sc');return;}
