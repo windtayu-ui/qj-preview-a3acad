@@ -308,7 +308,7 @@ function show(scr){S.screen=scr;document.querySelectorAll('.screen').forEach(e=>
   if(scr==='notes')renderList(); if(scr==='detail')renderDetail();}
 $('#openNotes').onclick=()=>show('notes');
 $('#homeKey').onclick=()=>{if(S.locked)return;if(S.phase==='listening'&&inApp())handOffToIsland();show('home');};
-$('#lockKey').onclick=()=>{if(S.locked){S.locked=false;$('#home').classList.remove('locked');$('#lockKey').textContent='锁屏';$('#lockNotifs').innerHTML='';log('解锁');if(S.pendingOpen){const id=S.pendingOpen;S.pendingOpen=null;openDetail(id);}renderIsland();return;}
+$('#lockKey').onclick=()=>{if(S.locked){S.locked=false;$('#home').classList.remove('locked');$('#lockKey').textContent='锁屏';$('#lockNotifs').innerHTML='';log('解锁');if(S.pendingRec){S.pendingRec=false;S.pendingOpen=null;if(S.phase==='listening'){S.island='none';$('#home').classList.remove('locked');show('notes');S.ctx='app';showInappRec();log('解锁后进笔记，'+(d2()==='notify'?'通知样式':d2()==='sheet'?'半屏面板':'浮层')+'继续收音');renderIsland();return;}else if(S.last){S.pendingOpen=S.last.id;}}if(S.pendingOpen){const id=S.pendingOpen;S.pendingOpen=null;openDetail(id);}renderIsland();return;}
   if(S.phase==='listening'&&inApp())handOffToIsland();
   S.locked=true;$('#home').classList.add('locked');$('#lockKey').textContent='解锁';show('home');log('锁屏');renderIsland();};
 $('#backKey').onclick=()=>{
@@ -468,7 +468,9 @@ function renderCalIsland(){const el=$('#island2');el.className='';el.onclick=nul
 function islandSub(){if(!asrOn()||!S.text)return '说完停顿自动记下';if(S.locked)return '锁屏下不显示内容';const t=S.text;return t.length>10?t.slice(-10):t;}
 function renderLockFocus(){const box=$('#lockNotifs'),st=S.island;
   if(st==='rec-small'||st==='rec-big'){box.innerHTML=`<div class="notif focus">${WAVE(1)}<div class="tt"><b>正在记录</b><span>说完停顿自动记下</span></div><span class="pill" id="lfEnd">结束</span></div>`;
-    $('#lfEnd').onclick=()=>finish('锁屏焦点通知上点「结束」');return;}
+    $('#lfEnd').onclick=e=>{e.stopPropagation();finish('锁屏焦点通知上点「结束」');};
+    box.querySelector('.notif').onclick=()=>{if(d1()==='p1'){log('方案 1：锁屏点通知主体 → 无响应，继续收音');return;}
+      toast('请先解锁');S.pendingRec=true;log('锁屏点「正在记录」通知 → 需先解锁，解锁后进笔记继续记（点右侧「解锁」）');};return;}
   const calLock=S.calEv&&S.calIsland!=='none'?`<div class="notif focus"><div class="cal"><small>周${WK[S.calEv.at.getDay()]}</small><span>${S.calEv.at.getDate()}</span></div><div class="tt"><b>日程已添加</b><span>${S.calEv.name} | ${fmt(S.calEv.at)}</span></div></div>`:'';
   if(st==='done-small'||st==='done-big'){box.innerHTML=calLock+`<div class="notif focus"><div class="ic">📝</div><div class="tt"><b>已记下</b><span>${S.last&&S.last.status==='done'?S.last.title:'整理中…'}</span></div><span class="pill" id="lnView">查看</span></div>`;
     $('#lnView').onclick=()=>{toast('请先解锁');S.pendingOpen=S.last.id;log('锁屏点「查看」→ 需先解锁（点右侧「解锁」）');};return;}
@@ -496,7 +498,7 @@ function showCal(ev){S.calEv=ev;
   if(S.locked){S.calIsland='small';renderIsland();}
 $('#calTxt').textContent=`${ev.name} | ${fmt(ev.at)}`;$('#calWk').textContent='周'+WK[ev.at.getDay()];$('#calDay').textContent=ev.at.getDate();
   const c=$('#calCard');c.classList.add('show');clr('cal');timers.cal=setTimeout(()=>c.classList.remove('show'),4000);}
-function clearUi(){S.calIsland='none';clr('fail','islandLife','done','cal','gen');$('#doneCard').classList.remove('show');$('#calCard').classList.remove('show');S.island='none';renderIsland();}
+function clearUi(){S.calIsland='none';S.pendingRec=false;clr('fail','islandLife','done','cal','gen');$('#doneCard').classList.remove('show');$('#calCard').classList.remove('show');S.island='none';renderIsland();}
 
 /* ---------- list & detail ---------- */
 const STATIC=[{t:'欢迎使用笔记',p:'开会上课赶不上打字？一键开启语音速记…',d:'周二 13:38'},{t:'周六行程与采购清单',p:'周六下午2点去奥体打羽毛球，结束后顺路去小区…',d:'8月14日 18:20'},{t:'Q3团队分享会策划讨论',p:'会议概括 主题：Q3团队分享会整体策划…',d:'8月14日 10:02'},{t:'太阳系八大行星课堂笔记',p:'太阳系八大行星概述 太阳系目前有 8颗大行星…',d:'7月13日 19:35'}];
