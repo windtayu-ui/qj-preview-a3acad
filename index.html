@@ -140,7 +140,16 @@ body{font-family:-apple-system,"PingFang SC","MiSans",sans-serif;background:#1c1
 #overlay.sheet .wave{margin-bottom:26px}
 #overlay.sheet .asr{font-size:16px;min-height:72px}
 #overlay.sheet .hint{margin:34px 0 12px}
-#overlay .bub,#overlay .bubHint{display:none}
+#overlay .bub,#overlay .bubHint,#overlay .ovCard{display:none}
+#overlay.card{background:rgba(0,0,0,.18)}
+#overlay.card .box{display:none}
+#overlay.card .ovCard{display:flex;align-items:center;gap:12px;position:absolute;left:12px;right:12px;bottom:30px;background:#fff;border-radius:22px;padding:12px 14px 12px 18px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+#overlay .ovCard .tx{flex:1;min-width:0}#overlay .ovCard .tx b{display:block;font-size:15px}#overlay .ovCard .tx span{display:block;font-size:12px;color:#999;margin-top:2px}
+#overlay .ovCard .ring{position:relative;width:36px;height:36px;flex:none;cursor:pointer}
+#overlay .ovCard .ring svg{width:36px;height:36px;transform:rotate(-90deg)}
+#overlay .ovCard .ring circle{fill:none;stroke-width:3.2}
+#overlay .ovCard .ring .bg{stroke:#eee}
+#overlay .ovCard .ring .fg{stroke:#ffb800;stroke-linecap:round;stroke-dasharray:94.25;transition:stroke-dashoffset .1s linear}
 #overlay.bubble{background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.97) 70%)}
 #overlay.bubble .box{display:none}
 #overlay.bubble .bub{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:136px;background:#fff;border-radius:16px;padding:8px 18px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
@@ -214,7 +223,7 @@ input[type=range]{width:180px;vertical-align:middle}
     <div class="dt" id="dtBody"></div>
   </div>
 
-  <div id="overlay"><div class="bub" id="ovBub"><div class="wave live"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.07s"></i><i style="animation-delay:0.14s"></i><i style="animation-delay:0.21s"></i><i style="animation-delay:0.28s"></i><i style="animation-delay:0.35s"></i><i style="animation-delay:0.42s"></i><i style="animation-delay:0.49s"></i><i style="animation-delay:0.56s"></i><i style="animation-delay:0.63s"></i><i style="animation-delay:0.70s"></i><i style="animation-delay:0.77s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.01s"></i><i style="animation-delay:0.08s"></i><i style="animation-delay:0.15s"></i><i style="animation-delay:0.22s"></i><i style="animation-delay:0.29s"></i></div></div><div class="bubHint" id="ovBubHint">说完自动结束，最长3分钟</div><div class="box">
+  <div id="overlay"><div class="ovCard" id="ovCard"><div class="wave live"><i></i><i></i><i></i><i></i><i></i></div><div class="tx"><b>记录中</b><span>说完自动结束，最长3分钟</span></div><div class="ring" id="ovRing"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15"/></svg></div></div><div class="bub" id="ovBub"><div class="wave live"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.07s"></i><i style="animation-delay:0.14s"></i><i style="animation-delay:0.21s"></i><i style="animation-delay:0.28s"></i><i style="animation-delay:0.35s"></i><i style="animation-delay:0.42s"></i><i style="animation-delay:0.49s"></i><i style="animation-delay:0.56s"></i><i style="animation-delay:0.63s"></i><i style="animation-delay:0.70s"></i><i style="animation-delay:0.77s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.01s"></i><i style="animation-delay:0.08s"></i><i style="animation-delay:0.15s"></i><i style="animation-delay:0.22s"></i><i style="animation-delay:0.29s"></i></div></div><div class="bubHint" id="ovBubHint">说完自动结束，最长3分钟</div><div class="box">
     <div class="wave live"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="asr" id="ovAsr"><span class="ph">你说，我在记…</span></div>
     <div class="paused" id="ovPaused" style="display:none">笔记录音已暂停，记完自动继续</div>
@@ -269,8 +278,9 @@ input[type=range]{width:180px;vertical-align:middle}
     <label id="d2notifyL"><input type="radio" name="d2" value="notify">方案 B：通知样式记录，记完通知变「已记下」，留在当前页</label>
     <label><input type="radio" name="d2" value="sheet">方案 C：底部半屏面板记录，记完直接进详情页</label>
     <label><input type="radio" name="d2" value="bubble">方案 D：底部渐隐 + 声波气泡，只有提示、没有按钮，记完直接进详情页</label>
+    <label><input type="radio" name="d2" value="card">方案 E：页面压暗 + 底部记录卡，右侧 3 分钟时长环（点环结束），记完直接进详情页</label>
   </div>
-  <p id="d2hint" style="display:none;color:#ff9f0a">决策点 1 选了方案 3：点岛和笔记内唤起都进浮层，这里只能选 A、C 或 D</p>
+  <p id="d2hint" style="display:none;color:#ff9f0a">决策点 1 选了方案 3：点岛和笔记内唤起都进浮层，这里只能选 A、C、D 或 E</p>
 
   <h3>参数与异常</h3>
   <p>停顿多久自动结束：<input type="range" id="silence" min="1000" max="15000" step="500" value="10000"> <b id="silenceV">10.0</b> 秒</p>
@@ -330,7 +340,7 @@ function show(scr){S.screen=scr;document.querySelectorAll('.screen').forEach(e=>
   if(scr==='notes')renderList(); if(scr==='detail')renderDetail();}
 $('#openNotes').onclick=()=>show('notes');
 $('#homeKey').onclick=()=>{if(S.locked)return;if(S.phase==='listening'&&inApp())handOffToIsland();show('home');};
-$('#lockKey').onclick=()=>{if(S.locked){S.locked=false;$('#home').classList.remove('locked');$('#lockKey').textContent='锁屏';$('#lockNotifs').innerHTML='';log('解锁');if(S.pendingRec){S.pendingRec=false;S.pendingOpen=null;if(S.phase==='listening'){S.island='none';$('#home').classList.remove('locked');show('notes');S.ctx='app';showInappRec();log('解锁后进笔记，'+({notify:'通知样式',sheet:'半屏面板',bubble:'声波气泡'}[d2()]||'浮层')+'继续收音');renderIsland();return;}else if(S.last){S.pendingOpen=S.last.id;}}if(S.pendingOpen){const id=S.pendingOpen;S.pendingOpen=null;openDetail(id);}renderIsland();return;}
+$('#lockKey').onclick=()=>{if(S.locked){S.locked=false;$('#home').classList.remove('locked');$('#lockKey').textContent='锁屏';$('#lockNotifs').innerHTML='';log('解锁');if(S.pendingRec){S.pendingRec=false;S.pendingOpen=null;if(S.phase==='listening'){S.island='none';$('#home').classList.remove('locked');show('notes');S.ctx='app';showInappRec();log('解锁后进笔记，'+({notify:'通知样式',sheet:'半屏面板',bubble:'声波气泡',card:'底部记录卡'}[d2()]||'浮层')+'继续收音');renderIsland();return;}else if(S.last){S.pendingOpen=S.last.id;}}if(S.pendingOpen){const id=S.pendingOpen;S.pendingOpen=null;openDetail(id);}renderIsland();return;}
   if(S.phase==='listening'&&inApp())handOffToIsland();
   S.locked=true;$('#home').classList.add('locked');$('#lockKey').textContent='解锁';show('home');log('锁屏');renderIsland();};
 $('#backKey').onclick=()=>{
@@ -381,7 +391,7 @@ function finish(why){
   const note={id:Date.now(),raw,status:'generating',title:'整理中…',created:new Date()};
   S.notes.unshift(note);S.phase='processing';S.last=note;
   if(wasApp){renderList(true);
-    if(useOverlay()){log(({sheet:'半屏面板',bubble:'声波气泡'}[d2()]||'浮层')+'：记完直接进详情页（先显示整理中占位）');openDetail(note.id);}
+    if(useOverlay()){log(({sheet:'半屏面板',bubble:'声波气泡',card:'底部记录卡'}[d2()]||'浮层')+'：记完直接进详情页（先显示整理中占位）');openDetail(note.id);}
     else{log('方案 B：通知变成「已记下」，留在当前页');showDoneCard(note);}}
   else{const wasBig=S.island==='rec-big';S.island=wasBig?'done-big':'done-small';if(wasBig)log('岛原本是展开态：保留展开态，原地刷新为「已记下」');renderIsland();if(S.locked)log('锁屏：焦点通知变为「已记下」，保留 1 小时');else timers.islandLife=setTimeout(()=>{S.island='none';renderIsland();},10000);}
   timers.gen=setTimeout(()=>generate(note,wasApp),genDelay());
@@ -496,7 +506,8 @@ function updateRing(){const r=document.getElementById('ibRing');if(!r||S.phase!=
   r.classList.toggle('speaking',!!speaking);r.classList.toggle('warn',!speaking&&left<=3000);
   r.querySelector('.fg').style.strokeDashoffset=speaking?'0':(94.25*(1-left/total)).toFixed(2);
   if(!sp.firstChild)sp.innerHTML='<i class="stop"></i>';}
-setInterval(updateRing,100);
+function updateOvRing(){const r=document.getElementById('ovRing');if(!r||S.phase!=='listening'||!$('#overlay').classList.contains('card'))return;const f=Math.min(1,(Date.now()-startedAt)/180000);r.querySelector('.fg').style.strokeDashoffset=(94.25*(1-Math.max(f,.02))).toFixed(2);}
+setInterval(()=>{updateRing();updateOvRing();},100);
 function islandSub(){if(capOn())return '说完自动结束，最长3分钟';if(ringOn())return '记完后可在笔记查看';if(!asrOn()||!S.text)return '说完停顿自动记下';if(S.locked)return '锁屏下不显示内容';const t=S.text;return t.length>10?t.slice(-10):t;}
 function renderLockFocus(){const box=$('#lockNotifs'),st=S.island;
   if(st==='rec-small'||st==='rec-big'){box.innerHTML=`<div class="notif focus">${WAVE(1)}<div class="tt"><b>正在记录</b><span>说完停顿自动记下</span></div><span class="pill" id="lfEnd">结束</span></div>`;
@@ -516,12 +527,13 @@ function showInappRec(){if(useOverlay()){showOverlay();return;}
   $('#doneView').textContent='结束';$('#doneView').onclick=e=>{e.stopPropagation();finish('点通知上的「结束」');};c.onclick=null;
   renderAsr();c.classList.add('show');}
 function hideInappRec(){hideOverlay();if($('#dcTitle').textContent==='正在记录'){$('#doneCard').classList.remove('show');}}
-function showOverlay(){const sh=d2()==='sheet';$('#overlay').classList.toggle('sheet',sh);$('#overlay').classList.toggle('bubble',d2()==='bubble');$('#ovHint').textContent=sh?'说完停顿自动结束记录':'说完停顿自动记下';$('#overlay').classList.add('on');$('#ovPaused').style.display=$('#recording').checked?'block':'none';renderAsr();}
+function showOverlay(){const sh=d2()==='sheet';$('#overlay').classList.toggle('sheet',sh);$('#overlay').classList.toggle('bubble',d2()==='bubble');$('#overlay').classList.toggle('card',d2()==='card');$('#ovHint').textContent=sh?'说完停顿自动结束记录':'说完停顿自动记下';$('#overlay').classList.add('on');$('#ovPaused').style.display=$('#recording').checked?'block':'none';renderAsr();}
 function hideOverlay(){$('#overlay').classList.remove('on');}
 function renderAsr(){const ia=document.getElementById('isAsr');if(ia&&S.island==='rec-big')ia.textContent=islandSub();
 $('#ovAsr').innerHTML=S.text?S.text:'<span class="ph">你说，我在记…</span>';
   if($('#dcTitle').textContent==='正在记录'){const t=S.text;$('#doneTxt').textContent=t?(t.length>16?t.slice(-16):t):'说完停顿自动记下';}}
 $('#ovEnd').onclick=()=>finish('点「结束记录」');
+$('#ovRing').onclick=()=>finish('点底部记录卡的时长环');
 function showDoneCard(n){const c=$('#doneCard');$('#dcWave').classList.remove('live');$('#dcTitle').textContent='已记下';$('#doneView').textContent='查看';$('#doneTxt').textContent=doneSub(n);c.classList.add('show');
   $('#doneView').onclick=()=>{c.classList.remove('show');clr('done');openDetail(n.id);if(S.pendingCal){const w=S.pendingCal;S.pendingCal=null;setTimeout(w,400);}};
   clr('done');timers.done=setTimeout(()=>{c.classList.remove('show');if(S.pendingCal){const w=S.pendingCal;S.pendingCal=null;setTimeout(w,450);}},4000);}
@@ -552,7 +564,7 @@ function syncD2(){const p3=d1()==='p3';const n=document.querySelector('input[nam
   if(p3&&d2()==='notify'){document.querySelector('input[name=d2][value=overlay]').checked=true;}
   n.disabled=p3;$('#d2notifyL').style.opacity=p3?.4:1;$('#d2hint').style.display=p3?'block':'none';}
 document.querySelectorAll('input[name=d1]').forEach(r=>r.onchange=()=>{syncD2();log('决策点 1 切换为'+d1());});
-document.querySelectorAll('input[name=d2]').forEach(r=>r.onchange=()=>log('决策点 2 切换为'+({overlay:'浮层',notify:'通知样式',sheet:'底部半屏面板',bubble:'声波气泡'})[d2()]));
+document.querySelectorAll('input[name=d2]').forEach(r=>r.onchange=()=>log('决策点 2 切换为'+({overlay:'浮层',notify:'通知样式',sheet:'底部半屏面板',bubble:'声波气泡',card:'底部记录卡'})[d2()]));
 syncD2();
 if(/asr=on/.test(location.search+location.hash))document.querySelector('input[name=asr][value=on]').checked=true;
 function fit(){const w=window.innerWidth;if(w>760){document.documentElement.style.removeProperty('--sc');return;}
