@@ -149,6 +149,7 @@ body{font-family:-apple-system,"PingFang SC","MiSans",sans-serif;background:#1c1
 #overlay .ovCard .ring svg{width:36px;height:36px;transform:rotate(-90deg)}
 #overlay .ovCard .ring circle{fill:none;stroke-width:3.2}
 #overlay .ovCard .ring .bg{stroke:#eee}
+#overlay .ovCard .ring.warn .fg{stroke:#ff9500}
 #overlay .ovCard .ring .fg{stroke:#ffb800;stroke-linecap:round;stroke-dasharray:94.25;transition:stroke-dashoffset .1s linear}
 #overlay.bubble{background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.97) 70%)}
 #overlay.bubble .box{display:none}
@@ -188,6 +189,17 @@ input[type=range]{width:180px;vertical-align:middle}
   .key{width:auto;padding:12px 14px}
   .panel{width:calc(100vw - 24px)}
 }
+
+.okc{width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none}
+.okc.big{width:40px;height:40px;border-width:2.5px;font-size:20px}
+.recStrip{display:flex;align-items:center;gap:12px;background:#f3f3f5;border-radius:16px;padding:12px 14px;margin-top:4px}
+.recStrip b{display:block;font-size:14px}.recStrip span{font-size:12px;color:#999}
+.recStrip .wave{height:24px}
+.genTxt{font-size:15px;color:#333;margin:4px 0 10px}
+.dt-bar .dis{opacity:.3}
+.fadein{animation:fi .6s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card .rec{color:#f5a300}
 </style>
 </head>
 <body>
@@ -248,6 +260,12 @@ input[type=range]{width:180px;vertical-align:middle}
 
 <div class="panel">
   <h3>快记 · 交互 demo</h3>
+  <div class="opt" id="optMode">
+    <label><input type="radio" name="mode" value="ds" checked>12/8 设计方案（默认）</label>
+    <label><input type="radio" name="mode" value="old">旧方案对比</label>
+  </div>
+  <p id="modeHint" style="color:#ff9f0a">12/8 设计方案：点岛进笔记详情页；笔记内唤起新建「未命名笔记」；与录音互斥。下方「岛展开态副信息」「决策点 1、2」和「一键切到 12/7」只对旧方案生效。</p>
+  <button class="preset on" id="consBtn">一键切到 12/7 共识方案（默认）：点岛进笔记 · 展开态无按钮、3 分钟剩余环 · 笔记内模态记录卡、无按钮</button>
   <p>按住右侧「快捷键」0.5 秒唤起，唤起后即可松手。可以真的说话（需要 Chrome、联网、允许麦克风），也可以用下面的模拟语句。说完停顿会自动结束；再次长按 快捷键也能结束。</p>
 
   <h3>输入方式</h3>
@@ -259,26 +277,27 @@ input[type=range]{width:180px;vertical-align:middle}
 
   <h3>岛展开态的副信息</h3>
   <div class="opt">
-    <label><input type="radio" name="asr" value="off" checked>不显示：只有声波和提示</label>
+    <label><input type="radio" name="asr" value="off">不显示：只有声波和提示</label>
     <label><input type="radio" name="asr" value="on">显示：点小岛展开大岛后，副标题显示最近 10 个字</label>
     <label><input type="radio" name="asr" value="ring">倒计时：副标题「记完后可在笔记查看」，右侧环形倒计时（点环结束）</label>
+    <label><input type="radio" name="asr" value="cons" checked>12/7 共识：标题「记录中」，副标题「记完后可在笔记查看」，右侧 3 分钟剩余环（不可点，最后 30 秒变橙），无按钮</label>
     <label><input type="radio" name="asr" value="cap">时长环：标题「记录中」，副标题「说完自动结束，最长3分钟」，右侧环走完 3 分钟（点环结束）</label>
   </div>
 
   <h3>决策点 1：点开展开态的岛之后</h3>
   <div class="opt">
-    <label><input type="radio" name="d1" value="p1" checked>方案 1：不跳转，岛上有「结束」</label>
-    <label><input type="radio" name="d1" value="p2">方案 2：点岛主体进笔记继续记</label>
+    <label><input type="radio" name="d1" value="p1">方案 1：不跳转，岛上有「结束」</label>
+    <label><input type="radio" name="d1" value="p2" checked>方案 2：点岛主体进笔记继续记</label>
     <label><input type="radio" name="d1" value="p3">方案 3：点小岛直接进笔记的快记浮层（笔记内唤起也用浮层）</label>
   </div>
 
   <h3>决策点 2：笔记内怎么承接</h3>
   <div class="opt">
-    <label><input type="radio" name="d2" value="overlay" checked>方案 A：浮层记录，记完直接进详情页</label>
+    <label><input type="radio" name="d2" value="overlay">方案 A：浮层记录，记完直接进详情页</label>
     <label id="d2notifyL"><input type="radio" name="d2" value="notify">方案 B：通知样式记录，记完通知变「已记下」，留在当前页</label>
     <label><input type="radio" name="d2" value="sheet">方案 C：底部半屏面板记录，记完直接进详情页</label>
     <label><input type="radio" name="d2" value="bubble">方案 D：底部渐隐 + 声波气泡，只有提示、没有按钮，记完直接进详情页</label>
-    <label><input type="radio" name="d2" value="card">方案 E：页面压暗 + 底部记录卡，右侧 3 分钟时长环（点环结束），记完直接进详情页</label>
+    <label><input type="radio" name="d2" value="card" checked>方案 E：页面压暗 + 底部记录卡，右侧 3 分钟时长环（点环结束），记完直接进详情页</label>
   </div>
   <p id="d2hint" style="display:none;color:#ff9f0a">决策点 1 选了方案 3：点岛和笔记内唤起都进浮层，这里只能选 A、C、D 或 E</p>
 
@@ -324,8 +343,9 @@ $('#genDelay').oninput=e=>$('#genV').textContent=(e.target.value/1000).toFixed(1
 const inputMode=()=>document.querySelector('input[name=inp]:checked').value;
 const d1=()=>document.querySelector('input[name=d1]:checked').value;
 const asrOn=()=>document.querySelector('input[name=asr]:checked').value==='on';
-const ringOn=()=>['ring','cap'].includes(document.querySelector('input[name=asr]:checked').value);
-const capOn=()=>document.querySelector('input[name=asr]:checked').value==='cap';
+const ringOn=()=>['ring','cap','cons'].includes(document.querySelector('input[name=asr]:checked').value);
+const consOn=()=>document.querySelector('input[name=asr]:checked').value==='cons';
+const capOn=()=>['cap','cons'].includes(document.querySelector('input[name=asr]:checked').value);
 const useOverlay=()=>d1()==='p3'||document.querySelector('input[name=d2]:checked').value!=='notify';
 const d2=()=>document.querySelector('input[name=d2]:checked').value;
 const inApp=()=>S.screen==='notes'||S.screen==='detail';
@@ -476,7 +496,7 @@ function renderIsland(){const el=$('#island');el.className='';el.onclick=null;el
     case 'rec-big':el.className='big';
       el.innerHTML=`${WAVE(1)}<div class="tx"><b>${capOn()?'记录中':'正在记录'}</b><span id="isAsr">${islandSub()}</span></div>`+(ringOn()?`<div class="ring" id="ibRing"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15"/></svg>${capOn()?'':'<span></span>'}</div>`:(d1()==='p1'?`<div class="ibtn" id="ibEnd">结束</div>`:''));
       if(ringOn())updateRing();
-      el.onclick=e=>{if(e.target.closest&&e.target.closest('#ibRing')){e.stopPropagation();log('点倒计时环 → 立即结束');finish('点岛上的倒计时环');return;}
+      el.onclick=e=>{if(!consOn()&&e.target.closest&&e.target.closest('#ibRing')){e.stopPropagation();log('点倒计时环 → 立即结束');finish('点岛上的倒计时环');return;}
         if(e.target.id==='ibEnd'){e.stopPropagation();log('点「结束」（结束收音，不跳转）');finish('点岛上的「结束」');return;}
         if(d1()==='p1'){log('方案 1：点大岛主体 → 无响应，继续收音');}
         else{if(S.locked){toast('请先解锁');return;}log('方案 2：点岛主体 → 进笔记，继续收音');S.island='none';renderIsland();show('notes');S.ctx='app';showInappRec();}};break;
@@ -500,18 +520,18 @@ function renderCalIsland(){const el=$('#island2');el.className='';el.onclick=nul
     el.onclick=()=>{S.calIsland='big';if(S.island==='done-big')S.island='done-small';log('点日程摘要态 → 日程岛展开，笔记岛收为摘要态');renderIsland();};}
 }
 function updateRing(){const r=document.getElementById('ibRing');if(!r||S.phase!=='listening')return;
-  if(capOn()){const f=Math.min(1,(Date.now()-startedAt)/180000);r.querySelector('.fg').style.strokeDashoffset=(94.25*(1-Math.max(f,.02))).toFixed(2);return;}
+  if(capOn()){const f=Math.min(1,(Date.now()-startedAt)/180000);r.querySelector('.fg').style.strokeDashoffset=(consOn()?94.25*f:94.25*(1-Math.max(f,.02))).toFixed(2);r.classList.toggle('warn',consOn()&&180000-(Date.now()-startedAt)<=30000);return;}
   const total=S.text?silence():5000,el=Date.now()-(S.text?(S.lastText||startedAt):startedAt),left=Math.max(0,total-el),sp=r.querySelector('span');
   const speaking=S.text&&el<700;
   r.classList.toggle('speaking',!!speaking);r.classList.toggle('warn',!speaking&&left<=3000);
   r.querySelector('.fg').style.strokeDashoffset=speaking?'0':(94.25*(1-left/total)).toFixed(2);
   if(!sp.firstChild)sp.innerHTML='<i class="stop"></i>';}
-function updateOvRing(){const r=document.getElementById('ovRing');if(!r||S.phase!=='listening'||!$('#overlay').classList.contains('card'))return;const f=Math.min(1,(Date.now()-startedAt)/180000);r.querySelector('.fg').style.strokeDashoffset=(94.25*(1-Math.max(f,.02))).toFixed(2);}
+function updateOvRing(){const r=document.getElementById('ovRing');if(!r||S.phase!=='listening'||!$('#overlay').classList.contains('card'))return;const f=Math.min(1,(Date.now()-startedAt)/180000);if(consOn()){r.querySelector('.fg').style.strokeDashoffset=(94.25*f).toFixed(2);r.classList.toggle('warn',180000-(Date.now()-startedAt)<=30000);return;}r.querySelector('.fg').style.strokeDashoffset=(94.25*(1-Math.max(f,.02))).toFixed(2);}
 setInterval(()=>{updateRing();updateOvRing();},100);
-function islandSub(){if(capOn())return '说完自动结束，最长3分钟';if(ringOn())return '记完后可在笔记查看';if(!asrOn()||!S.text)return '说完停顿自动记下';if(S.locked)return '锁屏下不显示内容';const t=S.text;return t.length>10?t.slice(-10):t;}
+function islandSub(){if(consOn())return '记完后可在笔记查看';if(capOn())return '说完自动结束，最长3分钟';if(ringOn())return '记完后可在笔记查看';if(!asrOn()||!S.text)return '说完停顿自动记下';if(S.locked)return '锁屏下不显示内容';const t=S.text;return t.length>10?t.slice(-10):t;}
 function renderLockFocus(){const box=$('#lockNotifs'),st=S.island;
-  if(st==='rec-small'||st==='rec-big'){box.innerHTML=`<div class="notif focus">${WAVE(1)}<div class="tt"><b>正在记录</b><span>说完停顿自动记下</span></div><span class="pill" id="lfEnd">结束</span></div>`;
-    $('#lfEnd').onclick=e=>{e.stopPropagation();finish('锁屏焦点通知上点「结束」');};
+  if(st==='rec-small'||st==='rec-big'){box.innerHTML=consOn()?`<div class="notif focus">${WAVE(1)}<div class="tt"><b>记录中</b><span>记完后可在笔记查看</span></div></div>`:`<div class="notif focus">${WAVE(1)}<div class="tt"><b>正在记录</b><span>说完停顿自动记下</span></div><span class="pill" id="lfEnd">结束</span></div>`;
+    if($('#lfEnd'))$('#lfEnd').onclick=e=>{e.stopPropagation();finish('锁屏焦点通知上点「结束」');};
     box.querySelector('.notif').onclick=()=>{if(d1()==='p1'){log('方案 1：锁屏点通知主体 → 无响应，继续收音');return;}
       toast('请先解锁');S.pendingRec=true;log('锁屏点「正在记录」通知 → 需先解锁，解锁后进笔记继续记（点右侧「解锁」）');};return;}
   const calLock=S.calEv&&S.calIsland!=='none'?`<div class="notif focus"><div class="cal"><small>周${WK[S.calEv.at.getDay()]}</small><span>${S.calEv.at.getDate()}</span></div><div class="tt"><b>日程已添加</b><span>${S.calEv.name} | ${fmt(S.calEv.at)}</span></div></div>`:'';
@@ -533,7 +553,7 @@ function renderAsr(){const ia=document.getElementById('isAsr');if(ia&&S.island==
 $('#ovAsr').innerHTML=S.text?S.text:'<span class="ph">你说，我在记…</span>';
   if($('#dcTitle').textContent==='正在记录'){const t=S.text;$('#doneTxt').textContent=t?(t.length>16?t.slice(-16):t):'说完停顿自动记下';}}
 $('#ovEnd').onclick=()=>finish('点「结束记录」');
-$('#ovRing').onclick=()=>finish('点底部记录卡的时长环');
+$('#ovRing').onclick=()=>{if(consOn()){log('共识方案：环不可点，说完自动结束');return;}finish('点底部记录卡的时长环');};
 function showDoneCard(n){const c=$('#doneCard');$('#dcWave').classList.remove('live');$('#dcTitle').textContent='已记下';$('#doneView').textContent='查看';$('#doneTxt').textContent=doneSub(n);c.classList.add('show');
   $('#doneView').onclick=()=>{c.classList.remove('show');clr('done');openDetail(n.id);if(S.pendingCal){const w=S.pendingCal;S.pendingCal=null;setTimeout(w,400);}};
   clr('done');timers.done=setTimeout(()=>{c.classList.remove('show');if(S.pendingCal){const w=S.pendingCal;S.pendingCal=null;setTimeout(w,450);}},4000);}
@@ -565,12 +585,89 @@ function syncD2(){const p3=d1()==='p3';const n=document.querySelector('input[nam
   n.disabled=p3;$('#d2notifyL').style.opacity=p3?.4:1;$('#d2hint').style.display=p3?'block':'none';}
 document.querySelectorAll('input[name=d1]').forEach(r=>r.onchange=()=>{syncD2();log('决策点 1 切换为'+d1());});
 document.querySelectorAll('input[name=d2]').forEach(r=>r.onchange=()=>log('决策点 2 切换为'+({overlay:'浮层',notify:'通知样式',sheet:'底部半屏面板',bubble:'声波气泡',card:'底部记录卡'})[d2()]));
+function applyCons(){[['d1','p2'],['asr','cons'],['d2','card']].forEach(([n,v])=>document.querySelector(`input[name=${n}][value=${v}]`).checked=true);syncD2();$('#consBtn').classList.add('on');log('已切到 12/7 共识方案');}
+$('#consBtn').onclick=applyCons;
+document.querySelectorAll('input[name=d1],input[name=d2],input[name=asr]').forEach(r=>r.addEventListener('change',()=>{const c=d1()==='p2'&&consOn()&&d2()==='card';$('#consBtn').classList.toggle('on',c);}));
 syncD2();
 if(/asr=on/.test(location.search+location.hash))document.querySelector('input[name=asr][value=on]').checked=true;
 function fit(){const w=window.innerWidth;if(w>760){document.documentElement.style.removeProperty('--sc');return;}
   const sc=Math.min((w-20)/390,(window.innerHeight-90)/844);const r=document.documentElement.style;r.setProperty('--sc',sc);r.setProperty('--pw',390*sc+'px');r.setProperty('--ph',844*sc+'px');}
 window.addEventListener('resize',fit);fit();
 renderList();renderIsland();log('就绪：按住右侧「快捷键」0.5 秒开始');
+</script>
+
+<script>
+/* ===== 12/8 设计方案（覆盖旧逻辑） ===== */
+const DS=()=>document.querySelector('input[name=mode]:checked').value==='ds';
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{clearUi();$('#modeHint').style.display=DS()?'block':'none';log('切换为'+(DS()?'12/8 设计方案':'旧方案对比'));});
+const DATE=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function enterDraft(why){S.ctx='app';
+  if(!S.draft){S.draft={id:Date.now(),raw:'',status:'recording',title:'未命名笔记',created:new Date()};S.notes.unshift(S.draft);}
+  openDetail(S.draft.id);log(why||'笔记内唤起：新建「未命名笔记」，详情页顶部显示记录中');}
+const _show=show;show=function(scr){_show(scr);if(DS())renderIsland();};
+const _oD=openDetail;openDetail=function(id){if(S.screen!=='detail')S.prev=(S.screen==='home'?'notes':S.screen);_oD(id);};
+const _start=start;start=function(){if(DS()){if($('#recording').checked){toast('麦克风使用中');log('笔记正在录音：与快记互斥，提示麦克风使用中');return;}S.draft=null;}_start();};
+const _sIR=showInappRec;showInappRec=function(){if(!DS())return _sIR();enterDraft();};
+const _hIR=hideInappRec;hideInappRec=function(){if(!DS())return _hIR();};
+const _cancel=cancel;cancel=function(why){if(DS()&&S.draft){const d=S.draft;S.notes=S.notes.filter(x=>x!==d);S.draft=null;if(S.screen==='detail'&&S.openNote===d.id)show(S.prev||'notes');else if(S.screen==='notes')renderList();}_cancel(why);};
+const _finish=finish;finish=function(why){if(!DS())return _finish(why);
+  if(S.phase!=='listening')return;stopInput();const raw=S.text.trim();
+  if(!raw){cancel('未识别到有效语音：不创建记录，toast 提示');toast('未识别到有效语音');return;}
+  log(`${why} · 收音结束，记录完成（${((Date.now()-startedAt)/1000).toFixed(1)} 秒）`);
+  const inapp=S.ctx==='app'&&inApp();let note=S.draft;
+  if(note){note.raw=raw;note.status='generating';}else{note={id:Date.now(),raw,status:'generating',title:'未命名笔记',created:new Date()};S.notes.unshift(note);}
+  S.draft=null;S.phase='processing';S.last=note;
+  if(inapp){if(S.screen==='detail'&&S.openNote===note.id){renderDetail();log('详情页：记录中 → 笔记生成中');}else if(S.screen==='notes'){renderList();log('列表：未命名笔记 → 笔记生成中');}}
+  else{const wasBig=S.island==='rec-big';S.island=wasBig?'done-big':'done-small';if(wasBig)log('岛原本是展开态：原地刷新为「记录完成」');renderIsland();
+    if(S.locked)log('锁屏：焦点通知变为「记录完成」，保留 1 小时');else timers.islandLife=setTimeout(()=>{S.island='none';renderIsland();},10000);}
+  timers.gen=setTimeout(()=>generate(note,inapp),genDelay());};
+const _rI=renderIsland;renderIsland=function(){if(!DS())return _rI();
+  const el=$('#island');el.className='';el.onclick=null;el.style.display='';$('#calCard').style.top='52px';
+  if(S.locked){el.style.display='none';renderLockFocus();return;}
+  $('#lockNotifs').innerHTML='';const n=S.last;
+  if(inApp()){el.style.display='none';renderCalIsland();return;}
+  switch(S.island){
+    case 'rec-small':el.className='small';el.innerHTML=`${WAVE(1)}<span>记录中</span>`;
+      el.onclick=()=>{S.island='rec-big';renderIsland();log('点小岛 → 展开');};break;
+    case 'rec-big':el.className='big';el.innerHTML=`${WAVE(1)}<div class="tx"><b>记录中</b><span>说完自动结束，最长3分钟</span></div>`;
+      el.onclick=()=>{S.island='none';renderIsland();enterDraft('点展开态 → 进笔记详情页（未命名笔记，记录中），继续收音');};break;
+    case 'done-small':el.className='small'+(S.calIsland!=='none'?' corner':'');el.innerHTML=`${WAVE(0)}<div class="okc">✓</div>`;
+      el.onclick=()=>{S.island='done-big';if(S.calIsland==='big'){S.calIsland='small';log('点「记录完成」摘要态 → 展开，日程岛收为摘要态');}else log('点「记录完成」摘要态 → 展开');renderIsland();clr('islandLife');timers.islandLife=setTimeout(()=>{S.island='none';renderIsland();},10000);};break;
+    case 'done-big':el.className='big'+(S.calIsland==='small'?' side':'');
+      el.innerHTML=`${WAVE(0)}<div class="tx"><b>记录完成</b><span>${n&&n.status==='done'?n.title:'笔记生成中…'}</span></div><div class="okc big">✓</div>`;
+      el.onclick=()=>{S.island='none';renderIsland();S.ctx='app';openDetail(n.id);log('点「记录完成」展开态 → 进笔记详情页');};break;
+    case 'fail':el.className='big';el.innerHTML=`${WAVE(0)}<div class="tx"><b>记录失败</b><span>网络异常，请检查网络后重试</span></div>`;break;
+    default:el.style.display='none';}
+  renderCalIsland();};
+const _rCI=renderCalIsland;renderCalIsland=function(){_rCI();if(!DS())return;const el=$('#island2');if(inApp()){el.style.display='none';return;}
+  if(S.calIsland==='big'&&el.style.display!=='none'&&!el.querySelector('.check'))el.insertAdjacentHTML('beforeend','<div class="check">✓</div>');};
+const _rLF=renderLockFocus;renderLockFocus=function(){if(!DS())return _rLF();const box=$('#lockNotifs'),st=S.island;
+  if(st==='rec-small'||st==='rec-big'){box.innerHTML=`<div class="notif focus">${WAVE(1)}<div class="tt"><b>记录中</b><span>说完自动结束，最长3分钟</span></div></div>`;
+    box.querySelector('.notif').onclick=()=>{toast('请先解锁');S.pendingRec=true;log('锁屏点「记录中」→ 需先解锁，解锁后进笔记详情页（点右侧「解锁」）');};return;}
+  const calLock=S.calEv&&S.calIsland!=='none'?`<div class="notif focus"><div class="cal"><small>周${WK[S.calEv.at.getDay()]}</small><span>${S.calEv.at.getDate()}</span></div><div class="tt"><b>日程已添加</b><span>${S.calEv.name} | ${fmt(S.calEv.at)}</span></div><div class="okc">✓</div></div>`:'';
+  if(st==='done-small'||st==='done-big'){box.innerHTML=calLock+`<div class="notif focus" id="lnDone">${WAVE(0)}<div class="tt"><b>记录完成</b><span>${S.last&&S.last.status==='done'?S.last.title:'笔记生成中…'}</span></div><div class="okc big">✓</div></div>`;
+    $('#lnDone').onclick=()=>{toast('请先解锁');S.pendingOpen=S.last.id;log('锁屏点「记录完成」→ 需先解锁（点右侧「解锁」）');};return;}
+  _rLF();};
+const _sC=showCal;showCal=function(ev){if(DS()&&S.locked){S.calEv=ev;S.calIsland='small';renderIsland();log('锁屏：日程以焦点通知展示');clr('cal');timers.cal=setTimeout(()=>{S.calIsland='none';renderIsland();},8000);return;}_sC(ev);};
+const _rL=renderList;renderList=function(flash){_rL(flash);if(!DS())return;
+  document.querySelectorAll('#list .card[data-id]').forEach(c=>{const n=S.notes.find(x=>x.id===+c.dataset.id);if(!n||n.status==='done')return;
+    c.querySelector('b').textContent='未命名笔记';c.querySelector('b').className='';c.querySelector('p').innerHTML=n.status==='recording'?'<span class="rec">记录中</span>':'<span class="rec">笔记生成中…</span>';
+    c.querySelector('small').textContent=`${pad(n.created.getHours())}:${pad(n.created.getMinutes())} · 快记`;});};
+const _rD=renderDetail;renderDetail=function(){const b=$('#dtBody'),bar=document.querySelector('.dt-bar span:last-child');b.onclick=null;bar.classList.remove('dis');
+  if(!DS())return _rD();const n=S.notes.find(x=>x.id===S.openNote);
+  if(n&&(n.status==='recording'||n.status==='generating')){bar.classList.add('dis');n._gen=true;
+    const head=`<h2>未命名笔记</h2><div class="meta">${DATE(n.created)} | 0字</div>`;
+    b.innerHTML=n.status==='recording'?head+`<div class="recStrip">${WAVE(1)}<div><b>记录中</b><span>说完自动结束，最长3分钟</span></div></div>`
+      :head+`<p class="genTxt">笔记生成中...</p><div class="skel" style="width:96%"></div><div class="skel" style="width:62%"></div>`;
+    b.onclick=()=>{toast(n.status==='recording'?'记录中，暂不可编辑':'笔记生成中，请稍后');log('点详情页 → toast 提示不可编辑');};return;}
+  _rD();if(n&&n._gen){n._gen=false;b.classList.remove('fadein');void b.offsetWidth;b.classList.add('fadein');}};
+const _back=$('#backKey').onclick;
+const back1208=()=>{if(!DS())return _back();
+  if(S.phase==='listening'&&inApp()){if(S.screen==='detail'){show(S.prev&&S.prev!=='detail'?S.prev:'notes');log('记录中返回上一级：列表多一条「未命名笔记 / 记录中」，继续记录');return;}
+    handOffToIsland();show('home');return;}
+  if(S.screen==='detail')show(S.prev&&S.prev!=='detail'?S.prev:'notes');else if(S.screen==='notes')show('home');};
+$('#backKey').onclick=back1208;$('#dtBack').onclick=back1208;
+renderIsland();renderList();
 </script>
 </body>
 </html>
