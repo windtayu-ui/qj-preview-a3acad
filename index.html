@@ -312,7 +312,7 @@ input[type=range]{width:180px;vertical-align:middle}
 
   <h3>事件日志</h3>
   <div id="log"></div>
-</div>
+  </div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -322,7 +322,7 @@ const PRESETS=[
   {name:'想法',segs:['周末想带女儿去植物园看郁金香，好像这两周是花期']},
   {name:'中途停顿 3 秒（不截断）',segs:['要买牛奶，然后',{pause:3000},'还有鸡蛋']},
   {name:'中途停顿 11 秒（会被截断）',segs:['周五要交周报，还有',{pause:11000},'记得约小周对一下方案']},
-  {name:'唤起后不说话（5 秒后收起，toast 提示）',segs:[]},
+  {name:'唤起后不说话（10 秒后收起，toast 提示）',segs:[]},
 ];
 let preset=0;
 const S={calIsland:'none',calEv:null,phase:'idle',ctx:'outside',screen:'home',locked:false,text:'',notes:[],island:'none',openNote:null};
@@ -394,7 +394,7 @@ function start(){
   timers.cap=setTimeout(()=>{log('到达 3 分钟上限，自动结束');finish('时长上限');},180000);
   if(inputMode()==='mic')startMic();else startSim();
 }
-function armNoSpeech(){clr('noSpeech');timers.noSpeech=setTimeout(()=>{if(!S.text){cancel('5 秒未开口：岛收起，toast 提示');toast('未识别到有效语音');}},5000);}
+function armNoSpeech(){clr('noSpeech');timers.noSpeech=setTimeout(()=>{if(!S.text){cancel('10 秒未开口：岛收起，toast 提示');toast('未识别到有效语音');}},10000);}
 function onText(t){S.text=t;S.lastText=Date.now();clr('noSpeech');
   clr('silence');timers.silence=setTimeout(()=>finish('停顿自动结束'),silence());
   renderAsr();}
@@ -432,7 +432,7 @@ function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
   rec.onerror=e=>{log('语音识别错误：'+e.error);if(e.error==='network'){stopInput();S.phase='idle';hideInappRec();S.island='fail';renderIsland();timers.fail=setTimeout(()=>{S.island='none';renderIsland();},10000);}
     if(e.error==='not-allowed'){cancel('没有麦克风权限');toast('请允许浏览器使用麦克风');}};
   let armed=false;
-  rec.onstart=()=>{if(!armed){armed=true;log('麦克风已就绪，开始计 5 秒未开口');armNoSpeech();}};
+  rec.onstart=()=>{if(!armed){armed=true;log('麦克风已就绪，开始计 10 秒未开口');armNoSpeech();}};
   rec.onend=()=>{if(S.phase!=='listening'||!rec)return;
     if(S.text&&Date.now()-(S.lastText||0)>=silence()){finish('停顿自动结束');return;}
     log('识别会话结束，自动续上');try{rec.start();}catch(e){}};
@@ -497,7 +497,7 @@ function renderIsland(){const el=$('#island');el.className='';el.onclick=null;el
       el.innerHTML=`${WAVE(1)}<div class="tx"><b>${capOn()?'记录中':'正在记录'}</b><span id="isAsr">${islandSub()}</span></div>`+(ringOn()?`<div class="ring" id="ibRing"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15"/></svg>${capOn()?'':'<span></span>'}</div>`:(d1()==='p1'?`<div class="ibtn" id="ibEnd">结束</div>`:''));
       if(ringOn())updateRing();
       el.onclick=e=>{if(!consOn()&&e.target.closest&&e.target.closest('#ibRing')){e.stopPropagation();log('点倒计时环 → 立即结束');finish('点岛上的倒计时环');return;}
-        if(e.target.id==='ibEnd'){e.stopPropagation();log('点「结束」（结束收音，不跳转）');finish('点岛上的「结束」');return;}
+        if(e.target.id==='ibEnd'){e.stopPropagation();log('点「结束」（广播结束收音，不跳转）');finish('点岛上的「结束」');return;}
         if(d1()==='p1'){log('方案 1：点大岛主体 → 无响应，继续收音');}
         else{if(S.locked){toast('请先解锁');return;}log('方案 2：点岛主体 → 进笔记，继续收音');S.island='none';renderIsland();show('notes');S.ctx='app';showInappRec();}};break;
     case 'done-small':el.className='small'+(S.calIsland!=='none'?' corner':'');el.innerHTML=`<div class="ico-note">📝</div><span>已记下</span>`;
@@ -521,7 +521,7 @@ function renderCalIsland(){const el=$('#island2');el.className='';el.onclick=nul
 }
 function updateRing(){const r=document.getElementById('ibRing');if(!r||S.phase!=='listening')return;
   if(capOn()){const f=Math.min(1,(Date.now()-startedAt)/180000);r.querySelector('.fg').style.strokeDashoffset=(consOn()?94.25*f:94.25*(1-Math.max(f,.02))).toFixed(2);r.classList.toggle('warn',consOn()&&180000-(Date.now()-startedAt)<=30000);return;}
-  const total=S.text?silence():5000,el=Date.now()-(S.text?(S.lastText||startedAt):startedAt),left=Math.max(0,total-el),sp=r.querySelector('span');
+  const total=S.text?silence():10000,el=Date.now()-(S.text?(S.lastText||startedAt):startedAt),left=Math.max(0,total-el),sp=r.querySelector('span');
   const speaking=S.text&&el<700;
   r.classList.toggle('speaking',!!speaking);r.classList.toggle('warn',!speaking&&left<=3000);
   r.querySelector('.fg').style.strokeDashoffset=speaking?'0':(94.25*(1-left/total)).toFixed(2);
